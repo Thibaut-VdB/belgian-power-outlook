@@ -1,0 +1,280 @@
+{
+  "summary": {
+    "Linear (ridge)": {
+      "walk_forward_MAE": 21.160100553415354,
+      "walk_forward_regret": 2.2458857028388275,
+      "test_MAE": 45.55713700233745,
+      "test_regret": 6.532225274725275,
+      "folds": {
+        "Q-4": {
+          "MAE": 16.861500332694412,
+          "regret": 2.604587912087912
+        },
+        "Q-3": {
+          "MAE": 15.046360024360423,
+          "regret": 1.5585256410256414
+        },
+        "Q-2": {
+          "MAE": 25.215828847955162,
+          "regret": 2.7337190934065925
+        },
+        "Q-1": {
+          "MAE": 27.51671300865142,
+          "regret": 2.0867101648351647
+        },
+        "TEST": {
+          "MAE": 45.55713700233745,
+          "regret": 6.532225274725275
+        }
+      }
+    },
+    "LightGBM (default)": {
+      "walk_forward_MAE": 20.67914525129731,
+      "walk_forward_regret": 2.8251668383699635,
+      "test_MAE": 43.70521079620208,
+      "test_regret": 6.467897206959706,
+      "folds": {
+        "Q-4": {
+          "MAE": 15.52710960350122,
+          "regret": 3.078634386446886
+        },
+        "Q-3": {
+          "MAE": 13.00839171196593,
+          "regret": 1.8768131868131877
+        },
+        "Q-2": {
+          "MAE": 24.005237948406386,
+          "regret": 3.7218578296703297
+        },
+        "Q-1": {
+          "MAE": 30.175841741315704,
+          "regret": 2.6233619505494503
+        },
+        "TEST": {
+          "MAE": 43.70521079620208,
+          "regret": 6.467897206959706
+        }
+      }
+    },
+    "LightGBM (tuned)": {
+      "walk_forward_MAE": 20.334780329383342,
+      "walk_forward_regret": 2.9203033424908424,
+      "test_MAE": 44.48921737378983,
+      "test_regret": 6.351782280219778,
+      "folds": {
+        "Q-4": {
+          "MAE": 15.289874394058454,
+          "regret": 2.987069597069597
+        },
+        "Q-3": {
+          "MAE": 12.89188786943887,
+          "regret": 1.8044722985347992
+        },
+        "Q-2": {
+          "MAE": 24.31759160895981,
+          "regret": 3.949545558608058
+        },
+        "Q-1": {
+          "MAE": 28.839767445076237,
+          "regret": 2.940125915750916
+        },
+        "TEST": {
+          "MAE": 44.48921737378983,
+          "regret": 6.351782280219778
+        }
+      }
+    },
+    "Neural net (MLP)": {
+      "walk_forward_MAE": 25.921703749379887,
+      "walk_forward_regret": 5.770892284798534,
+      "test_MAE": 78.73000410585614,
+      "test_regret": 13.112964743589744,
+      "folds": {
+        "Q-4": {
+          "MAE": 19.42163302313397,
+          "regret": 4.312426739926739
+        },
+        "Q-3": {
+          "MAE": 17.50006059101315,
+          "regret": 3.06457760989011
+        },
+        "Q-2": {
+          "MAE": 28.217102683275293,
+          "regret": 5.522804487179487
+        },
+        "Q-1": {
+          "MAE": 38.54801870009715,
+          "regret": 10.1837603021978
+        },
+        "TEST": {
+          "MAE": 78.73000410585614,
+          "regret": 13.112964743589744
+        }
+      }
+    },
+    "Ensemble (tuned LGBM + MLP)": {
+      "walk_forward_MAE": 21.770594091878145,
+      "walk_forward_regret": 2.915208047161172,
+      "test_MAE": 57.829977173989974,
+      "test_regret": 8.102285943223443,
+      "folds": {
+        "Q-4": {
+          "MAE": 16.262003355118644,
+          "regret": 3.06001488095238
+        },
+        "Q-3": {
+          "MAE": 13.823750888736171,
+          "regret": 1.8878021978021986
+        },
+        "Q-2": {
+          "MAE": 24.925746850774303,
+          "regret": 3.5389652014652007
+        },
+        "Q-1": {
+          "MAE": 32.07087527288346,
+          "regret": 3.1740499084249088
+        },
+        "TEST": {
+          "MAE": 57.829977173989974,
+          "regret": 8.102285943223443
+        }
+      }
+    }
+  },
+  "tuned_params": {
+    "objective": "l1",
+    "learning_rate": 0.02330262470897489,
+    "num_leaves": 56,
+    "min_data_in_leaf": 134,
+    "feature_fraction": 0.5086103623053413,
+    "bagging_fraction": 0.8,
+    "bagging_freq": 1,
+    "lambda_l2": 0.6920242085458279,
+    "verbose": -1,
+    "num_threads": 2
+  },
+  "tuned_rounds": 308,
+  "optuna_trials": [
+    {
+      "number": 0,
+      "value": 20.67914525129731,
+      "learning_rate": 0.03,
+      "num_leaves": 63,
+      "min_data_in_leaf": 100,
+      "feature_fraction": 0.8,
+      "lambda_l2": 1.0,
+      "rounds": 233
+    },
+    {
+      "number": 1,
+      "value": 21.224554876171695,
+      "learning_rate": 0.023688639503640783,
+      "num_leaves": 115,
+      "min_data_in_leaf": 210,
+      "feature_fraction": 0.7993292420985183,
+      "lambda_l2": 0.004207988669606638,
+      "rounds": 132
+    },
+    {
+      "number": 2,
+      "value": 20.740726587541914,
+      "learning_rate": 0.011430983876313222,
+      "num_leaves": 95,
+      "min_data_in_leaf": 137,
+      "feature_fraction": 0.8540362888980227,
+      "lambda_l2": 0.0012087541473056963,
+      "rounds": 569
+    },
+    {
+      "number": 3,
+      "value": 20.696752012909915,
+      "learning_rate": 0.06798962421591129,
+      "num_leaves": 23,
+      "min_data_in_leaf": 35,
+      "feature_fraction": 0.5917022549267169,
+      "lambda_l2": 0.016480446427978974,
+      "rounds": 256
+    },
+    {
+      "number": 4,
+      "value": 20.65996903193479,
+      "learning_rate": 0.027036160666620016,
+      "num_leaves": 27,
+      "min_data_in_leaf": 142,
+      "feature_fraction": 0.569746930326021,
+      "lambda_l2": 0.01474275315991467,
+      "rounds": 192
+    },
+    {
+      "number": 5,
+      "value": 21.20238333402066,
+      "learning_rate": 0.028580510658069373,
+      "num_leaves": 80,
+      "min_data_in_leaf": 37,
+      "feature_fraction": 0.7571172192068059,
+      "lambda_l2": 0.23423849847112907,
+      "rounds": 108
+    },
+    {
+      "number": 6,
+      "value": 20.92354080945522,
+      "learning_rate": 0.04050837781329675,
+      "num_leaves": 21,
+      "min_data_in_leaf": 24,
+      "feature_fraction": 0.9744427686266666,
+      "lambda_l2": 7.2866537374910445,
+      "rounds": 426
+    },
+    {
+      "number": 7,
+      "value": 21.003645603496587,
+      "learning_rate": 0.020165721691808594,
+      "num_leaves": 18,
+      "min_data_in_leaf": 180,
+      "feature_fraction": 0.7200762468698007,
+      "lambda_l2": 0.003077180271250686,
+      "rounds": 242
+    },
+    {
+      "number": 8,
+      "value": 21.56299226153015,
+      "learning_rate": 0.01082401838150096,
+      "num_leaves": 105,
+      "min_data_in_leaf": 45,
+      "feature_fraction": 0.831261142176991,
+      "lambda_l2": 0.017654048052495083,
+      "rounds": 253
+    },
+    {
+      "number": 9,
+      "value": 20.745223286598986,
+      "learning_rate": 0.03521358805467869,
+      "num_leaves": 22,
+      "min_data_in_leaf": 453,
+      "feature_fraction": 0.8875664116805573,
+      "lambda_l2": 5.727904470799623,
+      "rounds": 497
+    },
+    {
+      "number": 10,
+      "value": 20.785645448982926,
+      "learning_rate": 0.07176249684881891,
+      "num_leaves": 15,
+      "min_data_in_leaf": 364,
+      "feature_fraction": 0.5347932177377853,
+      "lambda_l2": 0.002379954103141959,
+      "rounds": 131
+    },
+    {
+      "number": 11,
+      "value": 20.334780329383342,
+      "learning_rate": 0.02330262470897489,
+      "num_leaves": 56,
+      "min_data_in_leaf": 134,
+      "feature_fraction": 0.5086103623053413,
+      "lambda_l2": 0.6920242085458279,
+      "rounds": 308
+    }
+  ],
+  "conclusion": "**Conclusion.** The **tuned LightGBM** had the lowest walk-forward error, so the app uses it. Three lessons:\n- **The design matters more than the algorithm.** Even plain linear regression comes close, because every model\n  predicts the deviation from the recent price level, which does much of the heavy lifting.\n- **Trees beat the neural network.** On tabular data with 34,000 hours, gradient boosting is the stronger and\n  faster choice. The neural net also broke down in the autumn 2026 price surge (test error \u20ac79/MWh): it\n  extrapolates badly when inputs leave the range it was trained on.\n- **Averaging with a weaker model doesn't help.** The ensemble was worse than LightGBM alone.\n\nTuning improved the walk-forward error only slightly (20.7 \u2192 20.3 \u20ac/MWh) and didn't help on the final test\n(43.7 \u2192 44.5). We still kept the tuned model, because choosing based on the test set would be cheating."
+}

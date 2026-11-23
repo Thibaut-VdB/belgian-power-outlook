@@ -1,46 +1,51 @@
 # ⚡ Belgian Power Outlook
 
-**When is electricity cheap in Belgium this week?**
-A web app that forecasts Belgian day-ahead electricity prices hour by hour for the next 7 days and turns them into
-simple advice: when to charge your EV, which hours to avoid, and when prices go negative.
+**When is electricity cheap in Belgium this week?** A phone-style web app that forecasts Belgian day-ahead electricity
+prices hour by hour, up to 6 days beyond the last official day, and turns them into decisions for households.
 
 Built for the Machine Learning course (Vlerick MAI 2026–27), developed with AI assistance.
 
-## What's in the app
-| Tab | Content |
+## The app
+| Screen | What you can do |
 |---|---|
-| This week's outlook | Price heatmap (days × hours), forecast with likely range, advice cards |
-| How good is the model? | Backtest vs three simple rules, error by forecast horizon, cheapest-hours metric |
-| What drives the price? | SHAP drivers, per-hour explanation, weather what-if simulator |
-| How it works | Data, method, validation, limitations, sources |
+| 🏠 Home | Live "now" status ring, next cheap window, 7-day cards, hour-by-hour bars, **heatmap**, forecast curve with likely range. Prices in c€/kWh (all-in estimate, adjustable in ⚙️) |
+| 🔌 Plan | Pick an appliance (car, washer, dishwasher, dryer, boiler, battery), **drag your time slot** over the price bars and see the cost live; yearly savings from a 15-month replay |
+| 🎮 Beat the AI | A game on real past days: pick the 4 cheapest hours to charge a car, then see whether you or the model did better |
+| 🧪 ML lab | Leaderboard of 5 models, model arena (forecasts vs reality per week), animated forecast evolution, weather what-if lab, accuracy, SHAP drivers, method |
 
 ## Method in short
 1. **Stage A:** LightGBM predicts Belgian *residual load* (demand − wind − solar) from weather forecasts and the calendar.
-2. **Stage B:** LightGBM predicts the hourly price 1–6 days beyond the last published day, as a deviation from the
-   recent 7-day price level (so it adapts to market-wide price shifts).
-3. **Likely range:** conformal-style 10–90% band from a 12-month rolling backtest, scaled by recent volatility.
+2. **Stage B:** a price model predicts every hour 1–6 days beyond the last published day, as a deviation from the recent
+   7-day price level (so it adapts to market-wide price shifts).
+3. **Model choice:** linear regression, LightGBM, LightGBM tuned with Optuna, an MLP neural network and an ensemble,
+   compared with 4-fold walk-forward validation. Tuned LightGBM selected (walk-forward error €20.3/MWh).
+4. **Likely range:** conformal-style 10–90% band from a 12-month rolling backtest, scaled by recent volatility.
+5. **Explainability:** SHAP values.
 
-**Test results (24 Aug – 22 Nov 2026):** average error €44/MWh, 23% lower than "same as last published day" and
-12% lower than the best simple rule. When picking the 4 cheapest hours of a day, the extra cost compared with the truly
-cheapest hours is €6.4/MWh, against €10.2 for the best simple rule.
+**Test (24 Aug – 22 Nov 2026, a sharp price surge):** average error €44.5/MWh, 22% lower than "same as last published day"
+and 11% lower than the best simple rule. **Savings replay (15 months):** an EV driver (2,700 kWh/yr, flexible within
+2 days) would have paid ≈ €268/year less on the energy part than without planning, capturing 94% of the maximum possible saving.
+
+## Repository
+- `app.py`: Streamlit host: fetches live data, runs the forecast, serves the app
+- `core.py`: features, two-stage forecaster, live data fetching (Energy-Charts, Open-Meteo)
+- `payload.py`: prepares the data for the interface (week, what-if scenarios, savings replay, game rounds, ML lab)
+- `frontend/app.html`: the phone-style interface (HTML/CSS/JavaScript, Chart.js)
+- `models/`: trained models, calibration, backtests and model comparison
+- `training/BPO_01_data.ipynb`: data download (Google Colab)
+- `training/BPO_02_models.ipynb`: the full ML pipeline in Colab (same code as the three scripts below)
+- `training/dataset.py`, `compare_models.py`, `train_models.py`: features + Stage A, model comparison + Optuna, final model
 
 ## Run locally
 ```bash
 pip install -r requirements.txt
 streamlit run app.py
 ```
-The app fetches live data. If that fails it falls back to the bundled sample data in `demo/`.
-
-## Repository
-- `app.py`: Streamlit app
-- `core.py`: feature engineering, forecasting, live data fetching
-- `models/`: trained models, calibration and backtest results
-- `training/BPO_01_data.ipynb`: data download (Google Colab)
-- `training/train_models.py`: model training and evaluation
+Training additionally needs `scikit-learn` and `optuna`.
 
 ## Data sources
 - Day-ahead prices: [Energy-Charts](https://energy-charts.info) (Fraunhofer ISE), CC BY 4.0
 - Load, wind, solar: [Elia Open Data](https://opendata.elia.be)
 - Weather: [Open-Meteo](https://open-meteo.com)
 
-*Prices shown are wholesale day-ahead prices, excluding network costs, taxes and supplier margins.*
+*Wholesale prices plus an adjustable estimate of network costs, levies and supplier fee. Not financial advice.*
