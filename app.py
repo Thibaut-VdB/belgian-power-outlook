@@ -11,7 +11,7 @@ st.markdown("""<style>
 #MainMenu, header, footer, [data-testid="stToolbar"], [data-testid="stDecoration"], [data-testid="stStatusWidget"] {display:none !important;}
 html, body, .stApp, [data-testid="stAppViewContainer"] {background:#0d0e12 !important;}
 .block-container {padding:0 !important; max-width:100% !important;}
-iframe {display:block;}
+iframe {display:block; height:calc(100dvh - 56px) !important; min-height:560px;}
 </style>""", unsafe_allow_html=True)
 
 HERE = Path(__file__).parent
