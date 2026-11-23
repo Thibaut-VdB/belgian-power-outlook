@@ -1,0 +1,165 @@
+{
+  "A_FEATS": [
+    "temp",
+    "heating_degrees",
+    "wind_onshore",
+    "wind_offshore",
+    "wind_offshore_cubed",
+    "radiation",
+    "cloud",
+    "hour",
+    "dow",
+    "month",
+    "doy_sin",
+    "doy_cos",
+    "holiday",
+    "weekend_or_hol",
+    "trend"
+  ],
+  "B_FEATS": [
+    "h",
+    "resload_pred",
+    "level",
+    "vol",
+    "temp",
+    "heating_degrees",
+    "wind_onshore",
+    "wind_offshore",
+    "wind_offshore_cubed",
+    "radiation",
+    "cloud",
+    "hour",
+    "dow",
+    "month",
+    "doy_sin",
+    "doy_cos",
+    "holiday",
+    "weekend_or_hol",
+    "p_same_hour_last_known_rel",
+    "p_last_known_day_mean_rel",
+    "p_last_known_day_min_rel",
+    "p_last_known_day_max_rel",
+    "p_same_hour_last_week_rel",
+    "p_how_4w_mean_rel"
+  ],
+  "WX": [
+    "temp",
+    "heating_degrees",
+    "wind_onshore",
+    "wind_offshore",
+    "wind_offshore_cubed",
+    "radiation",
+    "cloud"
+  ],
+  "CAL": [
+    "hour",
+    "dow",
+    "month",
+    "doy_sin",
+    "doy_cos",
+    "holiday",
+    "weekend_or_hol"
+  ],
+  "test_start": "2026-08-24 00:00:00+02:00",
+  "stageA_mae": 495.6205394701453,
+  "stageA_mae_naive": 1448.528816914498,
+  "band_coverage": 0.6168573607932876,
+  "results": {
+    "Model (two-stage)": {
+      "MAE": 43.769068764939846,
+      "RMSE": 55.6549161301239,
+      "cheapest4_overlap": 0.6744505494505495,
+      "cheapest4_regret": 6.414954899267398,
+      "MAE_by_h": {
+        "1": 38.42460229029014,
+        "2": 41.4641753038218,
+        "3": 43.789425846336364,
+        "4": 45.439869785620346,
+        "5": 46.417504243732566,
+        "6": 47.07883511983788
+      }
+    },
+    "Model (single-stage)": {
+      "MAE": 43.08756320080448,
+      "RMSE": 55.56030955488222,
+      "cheapest4_overlap": 0.6671245421245421,
+      "cheapest4_regret": 8.028406364468864,
+      "MAE_by_h": {
+        "1": 38.07637825319855,
+        "2": 40.9984056263452,
+        "3": 43.161830331992824,
+        "4": 44.750901817494515,
+        "5": 45.59563373553006,
+        "6": 45.9422294402657
+      }
+    },
+    "Same hour, last known day": {
+      "MAE": 57.031818459191456,
+      "RMSE": 80.40917383997184,
+      "cheapest4_overlap": 0.5718864468864469,
+      "cheapest4_regret": 13.88225183150183,
+      "MAE_by_h": {
+        "1": 40.45832837528604,
+        "2": 53.83526201372998,
+        "3": 60.26074256292906,
+        "4": 63.48223226544622,
+        "5": 63.709705949656744,
+        "6": 60.44463958810069
+      }
+    },
+    "Same hour, last week": {
+      "MAE": 60.75803318077803,
+      "RMSE": 83.73173092210767,
+      "cheapest4_overlap": 0.6291208791208791,
+      "cheapest4_regret": 9.976353021978024,
+      "MAE_by_h": {
+        "1": 60.75803318077803,
+        "2": 60.75803318077803,
+        "3": 60.75803318077803,
+        "4": 60.75803318077803,
+        "5": 60.75803318077803,
+        "6": 60.75803318077803
+      }
+    },
+    "4-week hour-of-week average": {
+      "MAE": 49.99953403890161,
+      "RMSE": 66.05932535879194,
+      "cheapest4_overlap": 0.6785714285714286,
+      "cheapest4_regret": 10.173846153846155,
+      "MAE_by_h": {
+        "1": 49.9995340389016,
+        "2": 49.9995340389016,
+        "3": 49.9995340389016,
+        "4": 49.9995340389016,
+        "5": 49.9995340389016,
+        "6": 49.9995340389016
+      }
+    }
+  },
+  "shap_importance": {
+    "p_how_4w_mean_rel": 18.133170265821516,
+    "level": 17.850831710228952,
+    "resload_pred": 13.490508066074307,
+    "p_same_hour_last_known_rel": 6.512396058177819,
+    "wind_onshore": 3.0836938623171752,
+    "doy_sin": 2.75376788994054,
+    "vol": 1.6058473343787907,
+    "wind_offshore": 1.5956108706817236,
+    "p_same_hour_last_week_rel": 1.4621806016270298,
+    "temp": 1.3431801408618516,
+    "weekend_or_hol": 1.2581658263646878,
+    "doy_cos": 1.0634354523581269,
+    "p_last_known_day_min_rel": 1.0284439192274297,
+    "hour": 0.8613894682296522,
+    "heating_degrees": 0.8180009947500039,
+    "dow": 0.681204624140688,
+    "p_last_known_day_max_rel": 0.6112424305229949,
+    "p_last_known_day_mean_rel": 0.4470110104372688,
+    "wind_offshore_cubed": 0.3192626843096066,
+    "month": 0.3117823893988081,
+    "cloud": 0.3050668892674523,
+    "radiation": 0.2975092175222094,
+    "h": 0.2899694482106341,
+    "holiday": 0.09028768077279083
+  }
+}
