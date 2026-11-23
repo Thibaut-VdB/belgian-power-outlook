@@ -339,12 +339,16 @@ function renderHome(){
   $('nowSt').textContent=st[0];$('nowSt').style.background=st[2];$('nowSt').style.color=st[3];
   $('nowP').textContent=fmt(cv);$('nowU').textContent=unit()+' · '+hh(cur.t);
   const frac=(cv-mn)/((mx-mn)||1);const arc=$('ringArc');arc.style.stroke=st[1];
-  requestAnimationFrame(()=>arc.style.strokeDashoffset=578*(1-Math.max(.06,frac)));
+  requestAnimationFrame(()=>arc.style.strokeDashoffset=578*(1-Math.min(.94,Math.max(.06,frac))));
   const diff=(cv/avg-1)*100;
   $('nowTxt').textContent=Math.abs(diff).toFixed(0)+'% '+(diff<0?'below':'above')+' the average of the coming days. '+(cv<=lo?'Good moment for the dishwasher or charging your car.':cv>=hi?'Peak time: postpone big consumers if you can.':'Nothing special. A cheaper window is coming.');
   const cw=bestWin(up,3,true),pw=bestWin(up,3,false);
-  const cs=up[cw.i].t,ps=up[pw.i].t;const hrs=Math.round((cs-up[0].t)/36e5);
-  $('cheapV').textContent=lbl(cs)+'–'+hh(new Date(+cs+3*36e5));$('cheapS').textContent=(hrs<=0?'now':'in '+(hrs<48?hrs+' h':Math.round(hrs/24)+' days'))+' · ≈'+fmt(cw.v)+' c€';
+  let nx=null;for(let i=0;i+3<=up.length;i++){const v=(ck(up[i].m)+ck(up[i+1].m)+ck(up[i+2].m))/3;if(v<=lo){
+    let j=i,bv=v;for(let k=i+1;k+3<=up.length&&k<i+6;k++){const w=(ck(up[k].m)+ck(up[k+1].m)+ck(up[k+2].m))/3;if(w<bv){bv=w;j=k;}}nx={i:j,v:bv};break;}}
+  if(!nx)nx=cw;
+  const cs=up[nx.i].t,ps=up[pw.i].t,bs=up[cw.i].t;const hrs=Math.round((cs-up[0].t)/36e5);
+  $('cheapV').textContent=lbl(cs)+'–'+hh(new Date(+cs+3*36e5));
+  $('cheapS').textContent=(hrs<=0?'now':'in '+(hrs<48?hrs+' h':Math.round(hrs/24)+' days'))+' · ≈'+fmt(nx.v)+' c€'+(nx.i!==cw.i?' · week low '+DAYS[bs.getDay()]+' '+hh(bs):'');
   $('peakV').textContent=lbl(ps)+'–'+hh(new Date(+ps+3*36e5));$('peakS').textContent='≈'+fmt(pw.v)+' c€/kWh';
   // day chips
   const davg=days.map(d=>{const r=dayRows(d);return r.reduce((a,x)=>a+ck(x.m),0)/r.length});
