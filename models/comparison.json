@@ -1,13 +1,13 @@
 {
   "summary": {
     "Linear (ridge)": {
-      "walk_forward_MAE": 21.160100553415354,
+      "walk_forward_MAE": 21.16010055341536,
       "walk_forward_regret": 2.2458857028388275,
-      "test_MAE": 45.55713700233745,
+      "test_MAE": 45.55713700233742,
       "test_regret": 6.532225274725275,
       "folds": {
         "Q-4": {
-          "MAE": 16.861500332694412,
+          "MAE": 16.86150033269435,
           "regret": 2.604587912087912
         },
         "Q-3": {
@@ -15,15 +15,15 @@
           "regret": 1.5585256410256414
         },
         "Q-2": {
-          "MAE": 25.215828847955162,
+          "MAE": 25.21582884795518,
           "regret": 2.7337190934065925
         },
         "Q-1": {
-          "MAE": 27.51671300865142,
+          "MAE": 27.516713008651493,
           "regret": 2.0867101648351647
         },
         "TEST": {
-          "MAE": 45.55713700233745,
+          "MAE": 45.55713700233742,
           "regret": 6.532225274725275
         }
       }
@@ -85,13 +85,13 @@
       }
     },
     "Neural net (MLP)": {
-      "walk_forward_MAE": 25.921703749379887,
+      "walk_forward_MAE": 25.921703749379894,
       "walk_forward_regret": 5.770892284798534,
-      "test_MAE": 78.73000410585614,
+      "test_MAE": 78.73000410585612,
       "test_regret": 13.112964743589744,
       "folds": {
         "Q-4": {
-          "MAE": 19.42163302313397,
+          "MAE": 19.421633023133968,
           "regret": 4.312426739926739
         },
         "Q-3": {
@@ -99,27 +99,27 @@
           "regret": 3.06457760989011
         },
         "Q-2": {
-          "MAE": 28.217102683275293,
+          "MAE": 28.217102683275296,
           "regret": 5.522804487179487
         },
         "Q-1": {
-          "MAE": 38.54801870009715,
+          "MAE": 38.54801870009716,
           "regret": 10.1837603021978
         },
         "TEST": {
-          "MAE": 78.73000410585614,
+          "MAE": 78.73000410585612,
           "regret": 13.112964743589744
         }
       }
     },
     "Ensemble (tuned LGBM + MLP)": {
-      "walk_forward_MAE": 21.770594091878145,
+      "walk_forward_MAE": 21.77059409187815,
       "walk_forward_regret": 2.915208047161172,
       "test_MAE": 57.829977173989974,
       "test_regret": 8.102285943223443,
       "folds": {
         "Q-4": {
-          "MAE": 16.262003355118644,
+          "MAE": 16.26200335511864,
           "regret": 3.06001488095238
         },
         "Q-3": {
@@ -127,11 +127,11 @@
           "regret": 1.8878021978021986
         },
         "Q-2": {
-          "MAE": 24.925746850774303,
+          "MAE": 24.925746850774313,
           "regret": 3.5389652014652007
         },
         "Q-1": {
-          "MAE": 32.07087527288346,
+          "MAE": 32.07087527288347,
           "regret": 3.1740499084249088
         },
         "TEST": {
@@ -149,7 +149,7 @@
     "feature_fraction": 0.5086103623053413,
     "bagging_fraction": 0.8,
     "bagging_freq": 1,
-    "lambda_l2": 0.6920242085458279,
+    "lambda_l2": 0.692024208545828,
     "verbose": -1,
     "num_threads": 2
   },
@@ -258,7 +258,7 @@
     {
       "number": 10,
       "value": 20.785645448982926,
-      "learning_rate": 0.07176249684881891,
+      "learning_rate": 0.07176249684881889,
       "num_leaves": 15,
       "min_data_in_leaf": 364,
       "feature_fraction": 0.5347932177377853,
@@ -272,9 +272,9 @@
       "num_leaves": 56,
       "min_data_in_leaf": 134,
       "feature_fraction": 0.5086103623053413,
-      "lambda_l2": 0.6920242085458279,
+      "lambda_l2": 0.692024208545828,
       "rounds": 308
     }
   ],
-  "conclusion": "**Conclusion.** The **tuned LightGBM** had the lowest walk-forward error, so the app uses it. Three lessons:\n- **The design matters more than the algorithm.** Even plain linear regression comes close, because every model\n  predicts the deviation from the recent price level, which does much of the heavy lifting.\n- **Trees beat the neural network.** On tabular data with 34,000 hours, gradient boosting is the stronger and\n  faster choice. The neural net also broke down in the autumn 2026 price surge (test error \u20ac79/MWh): it\n  extrapolates badly when inputs leave the range it was trained on.\n- **Averaging with a weaker model doesn't help.** The ensemble was worse than LightGBM alone.\n\nTuning improved the walk-forward error only slightly (20.7 \u2192 20.3 \u20ac/MWh) and didn't help on the final test\n(43.7 \u2192 44.5). We still kept the tuned model, because choosing based on the test set would be cheating."
+  "conclusion": "**Conclusion.** The **LightGBM (tuned)** had the lowest walk-forward error, so the app uses it. Three lessons:\n- **The design matters more than the algorithm.** Even plain linear regression comes close (21.2 vs 20.3 \u20ac/MWh), because every model predicts the deviation from the recent price level.\n- **Trees beat the neural network.** On tabular data, gradient boosting is stronger and faster. The neural net also broke down in the autumn 2026 price surge (test error 79 \u20ac/MWh): it extrapolates badly when inputs leave the range it was trained on.\n- **Averaging with a weaker model doesn't help.** The ensemble (21.8) was worse than LightGBM alone.\n\nTuning changed the walk-forward error from 20.7 to 20.3 \u20ac/MWh and the final test error from 43.7 to 44.5. The model is chosen on walk-forward results only: choosing on the test set would be cheating."
 }
