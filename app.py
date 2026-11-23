@@ -39,12 +39,17 @@ def get_static():
 
 
 @st.cache_data(ttl=3 * 3600, show_spinner="Running the forecast model…")
-def get_page(prices, wx, mode, fetched):
+def get_payload(prices, wx, mode, fetched):
     data = payload.build(get_model(), prices, wx, mode, fetched, get_static())
+    return json.dumps(data, separators=(",", ":"), allow_nan=False)
+
+
+def get_page(data_json):
+    # the template is read on every run, so a new app.html shows up without a reboot
     html = (HERE / "frontend" / "app.html").read_text()
     html = html.replace("/*__CHARTJS__*/", (HERE / "frontend" / "chart.umd.js").read_text())
-    return html.replace("/*__DATA__*/", json.dumps(data, separators=(",", ":"), allow_nan=False))
+    return html.replace("/*__DATA__*/", data_json)
 
 
 prices, wx, mode, fetched = get_data()
-st.iframe(get_page(prices, wx, mode, fetched), height=900)
+st.iframe(get_page(get_payload(prices, wx, mode, fetched)), height=900)
