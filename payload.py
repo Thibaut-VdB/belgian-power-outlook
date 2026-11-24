@@ -142,7 +142,18 @@ def lab_block(meta):
     shap = [dict(name=FRIENDLY.get(k, k), v=_r(v, 2)) for k, v in
             sorted(meta["shap_importance"].items(), key=lambda kv: -kv[1])[:10]]
     two = res["Model (two-stage)"]
-    return dict(board=board, conclusion=comp.get("conclusion", ""), trials=comp.get("optuna_trials", []),
+    fs = None
+    try:
+        f = json.load(open(MODELS / "feature_selection.json"))
+        fn = lambda k: FRIENDLY.get(k + "_rel", FRIENDLY.get(k, k)) if k not in FRIENDLY else FRIENDLY[k]
+        fs = dict(linear=[dict(name=n, alpha=v["alpha"], wf=_r(v["wf"], 2), test=_r(v["test"], 2)) for n, v in f["linear"].items()],
+                  lasso_kept=f["lasso_coefs"]["kept"], lasso_total=f["lasso_coefs"]["total"],
+                  lasso_dropped=[fn(d) for d in f["lasso_coefs"]["dropped"]],
+                  curve=[dict(k=int(k), wf=_r(v["wf"], 2), test=_r(v["test"], 2)) for k, v in sorted(f["lgbm"].items(), key=lambda kv: -int(kv[0]))],
+                  rank=[dict(name=fn(k), v=_r(v, 2)) for k, v in f["shap_rank"].items()])
+    except FileNotFoundError:
+        pass
+    return dict(board=board, conclusion=comp.get("conclusion", ""), trials=comp.get("optuna_trials", []), fs=fs,
                 arena=arena, evolution=evo, horizon=horizon, shap=shap,
                 metrics=dict(mae=_r(two["MAE"]), regret=_r(two["cheapest4_regret"]),
                              persist=_r(res["Same hour, last known day"]["MAE"]),

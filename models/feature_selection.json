@@ -1,0 +1,266 @@
+{
+  "linear": {
+    "Ridge": {
+      "wf": 21.0952978922301,
+      "test": 45.70068382697166,
+      "folds": {
+        "Q-4": 16.629521843960774,
+        "Q-3": 15.039210717330242,
+        "Q-2": 24.969491850426326,
+        "Q-1": 27.742967157203047,
+        "TEST": 45.70068382697166
+      },
+      "alpha": 1000
+    },
+    "Lasso": {
+      "wf": 21.159809458430946,
+      "test": 45.866621498917304,
+      "folds": {
+        "Q-4": 16.72464173404259,
+        "Q-3": 15.163423996664653,
+        "Q-2": 25.005688233746028,
+        "Q-1": 27.74548386927052,
+        "TEST": 45.866621498917304
+      },
+      "alpha": 0.03
+    },
+    "Elastic Net": {
+      "wf": 21.014457086823555,
+      "test": 45.61190663010502,
+      "folds": {
+        "Q-4": 16.256098551319997,
+        "Q-3": 14.627400882589855,
+        "Q-2": 24.523297941829124,
+        "Q-1": 28.651030971555247,
+        "TEST": 45.61190663010502
+      },
+      "alpha": 0.1
+    }
+  },
+  "lgbm": {
+    "24": {
+      "wf": 20.600460386298284,
+      "test": 44.52667903448478,
+      "folds": {
+        "Q-4": 15.405027570860062,
+        "Q-3": 12.846479468051763,
+        "Q-2": 24.068200068040987,
+        "Q-1": 30.082134438240324,
+        "TEST": 44.52667903448478
+      },
+      "features": [
+        "resload_pred",
+        "p_how_4w_mean_rel",
+        "level",
+        "p_same_hour_last_known_rel",
+        "wind_onshore",
+        "weekend_or_hol",
+        "p_same_hour_last_week_rel",
+        "doy_sin",
+        "doy_cos",
+        "hour",
+        "temp",
+        "vol",
+        "heating_degrees",
+        "wind_offshore",
+        "month",
+        "dow",
+        "radiation",
+        "p_last_known_day_min_rel",
+        "wind_offshore_cubed",
+        "p_last_known_day_mean_rel",
+        "p_last_known_day_max_rel",
+        "cloud",
+        "holiday",
+        "h"
+      ]
+    },
+    "20": {
+      "wf": 20.40500839640341,
+      "test": 44.645452793799244,
+      "folds": {
+        "Q-4": 15.219393839331271,
+        "Q-3": 12.71146997737061,
+        "Q-2": 24.225422600224892,
+        "Q-1": 29.46374716868686,
+        "TEST": 44.645452793799244
+      },
+      "features": [
+        "resload_pred",
+        "p_how_4w_mean_rel",
+        "level",
+        "p_same_hour_last_known_rel",
+        "wind_onshore",
+        "weekend_or_hol",
+        "p_same_hour_last_week_rel",
+        "doy_sin",
+        "doy_cos",
+        "hour",
+        "temp",
+        "vol",
+        "heating_degrees",
+        "wind_offshore",
+        "month",
+        "dow",
+        "radiation",
+        "p_last_known_day_min_rel",
+        "wind_offshore_cubed",
+        "p_last_known_day_mean_rel"
+      ]
+    },
+    "16": {
+      "wf": 20.861145660360823,
+      "test": 45.92585532091563,
+      "folds": {
+        "Q-4": 15.457554978203772,
+        "Q-3": 13.156461990269033,
+        "Q-2": 24.41156365545523,
+        "Q-1": 30.419002017515254,
+        "TEST": 45.92585532091563
+      },
+      "features": [
+        "resload_pred",
+        "p_how_4w_mean_rel",
+        "level",
+        "p_same_hour_last_known_rel",
+        "wind_onshore",
+        "weekend_or_hol",
+        "p_same_hour_last_week_rel",
+        "doy_sin",
+        "doy_cos",
+        "hour",
+        "temp",
+        "vol",
+        "heating_degrees",
+        "wind_offshore",
+        "month",
+        "dow"
+      ]
+    },
+    "12": {
+      "wf": 20.891193494111562,
+      "test": 45.594216151354104,
+      "folds": {
+        "Q-4": 16.0002728243829,
+        "Q-3": 13.039389838588997,
+        "Q-2": 24.513470235484725,
+        "Q-1": 30.011641077989623,
+        "TEST": 45.594216151354104
+      },
+      "features": [
+        "resload_pred",
+        "p_how_4w_mean_rel",
+        "level",
+        "p_same_hour_last_known_rel",
+        "wind_onshore",
+        "weekend_or_hol",
+        "p_same_hour_last_week_rel",
+        "doy_sin",
+        "doy_cos",
+        "hour",
+        "temp",
+        "vol"
+      ]
+    },
+    "8": {
+      "wf": 21.945721794848104,
+      "test": 48.702299210208686,
+      "folds": {
+        "Q-4": 16.306583334919278,
+        "Q-3": 15.024227164762088,
+        "Q-2": 25.8436823044866,
+        "Q-1": 30.608394375224453,
+        "TEST": 48.702299210208686
+      },
+      "features": [
+        "resload_pred",
+        "p_how_4w_mean_rel",
+        "level",
+        "p_same_hour_last_known_rel",
+        "wind_onshore",
+        "weekend_or_hol",
+        "p_same_hour_last_week_rel",
+        "doy_sin"
+      ]
+    },
+    "5": {
+      "wf": 21.83235797059171,
+      "test": 46.5577581699147,
+      "folds": {
+        "Q-4": 16.45525457680564,
+        "Q-3": 15.439340863728798,
+        "Q-2": 24.850613569283148,
+        "Q-1": 30.58422287254924,
+        "TEST": 46.5577581699147
+      },
+      "features": [
+        "resload_pred",
+        "p_how_4w_mean_rel",
+        "level",
+        "p_same_hour_last_known_rel",
+        "wind_onshore"
+      ]
+    }
+  },
+  "lasso_coefs": {
+    "numeric": {
+      "h": -0.0,
+      "resload_pred": 21.404141246024942,
+      "level": -8.059745539149693,
+      "vol": 2.1144632901640894,
+      "temp": 8.980954497383163,
+      "heating_degrees": 12.66154118990537,
+      "wind_onshore": -3.8089550309105373,
+      "wind_offshore": -4.27906633398688,
+      "wind_offshore_cubed": 3.811719825710593,
+      "radiation": -1.376539004264651,
+      "cloud": -0.6670768489238512,
+      "doy_sin": -5.592291152276417,
+      "doy_cos": -4.314649164942195,
+      "holiday": -1.217834248850026,
+      "weekend_or_hol": -3.296266791560594,
+      "p_same_hour_last_known_rel": 7.023529295007497,
+      "p_last_known_day_mean_rel": 0.8052594359384092,
+      "p_last_known_day_min_rel": -1.4963104141954666,
+      "p_last_known_day_max_rel": -1.0120248568370194,
+      "p_same_hour_last_week_rel": -0.8432795852805375,
+      "p_how_4w_mean_rel": 15.251866933717748
+    },
+    "categorical_levels_kept": {
+      "hour": 14,
+      "dow": 6,
+      "month": 10
+    },
+    "dropped": [
+      "h"
+    ],
+    "kept": 23,
+    "total": 24
+  },
+  "shap_rank": {
+    "resload_pred": 12.135,
+    "p_how_4w_mean_rel": 8.885,
+    "level": 5.101,
+    "p_same_hour_last_known_rel": 3.951,
+    "wind_onshore": 2.994,
+    "weekend_or_hol": 2.016,
+    "p_same_hour_last_week_rel": 2.002,
+    "doy_sin": 1.771,
+    "doy_cos": 1.752,
+    "hour": 1.634,
+    "temp": 1.466,
+    "vol": 1.462,
+    "heating_degrees": 1.382,
+    "wind_offshore": 1.367,
+    "month": 0.936,
+    "dow": 0.78,
+    "radiation": 0.772,
+    "p_last_known_day_min_rel": 0.654,
+    "wind_offshore_cubed": 0.625,
+    "p_last_known_day_mean_rel": 0.501,
+    "p_last_known_day_max_rel": 0.324,
+    "cloud": 0.197,
+    "holiday": 0.169,
+    "h": 0.07
+  }
+}

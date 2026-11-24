@@ -11,7 +11,7 @@ Built for the Machine Learning course (Vlerick MAI 2026–27), developed with AI
 | 🏠 Home | Live "now" status ring, next cheap window, 7-day cards, hour-by-hour bars, **heatmap**, forecast curve with likely range. Prices in c€/kWh (all-in estimate, adjustable in ⚙️) |
 | 🔌 Plan | Pick an appliance (car, washer, dishwasher, dryer, boiler, battery), **drag your time slot** over the price bars and see the cost live; yearly savings from a 15-month replay |
 | 🎮 Beat the AI | A game on real past days: pick the 4 cheapest hours to charge a car, then see whether you or the model did better |
-| 🧪 ML lab | Leaderboard of 5 models, model arena (forecasts vs reality per week), animated forecast evolution, weather what-if lab, accuracy, SHAP drivers, method |
+| 🧪 ML lab | Leaderboard of 5 models, feature selection (Ridge vs Lasso, SHAP-based), model arena (forecasts vs reality per week), animated forecast evolution, weather what-if lab, accuracy, SHAP drivers, method |
 
 ## Method in short
 1. **Stage A:** LightGBM predicts Belgian *residual load* (demand − wind − solar) from weather forecasts and the calendar.
@@ -19,8 +19,10 @@ Built for the Machine Learning course (Vlerick MAI 2026–27), developed with AI
    7-day price level (so it adapts to market-wide price shifts).
 3. **Model choice:** linear regression, LightGBM, LightGBM tuned with Optuna, an MLP neural network and an ensemble,
    compared with 4-fold walk-forward validation. Tuned LightGBM selected (walk-forward error €20.3/MWh).
-4. **Likely range:** conformal-style 10–90% band from a 12-month rolling backtest, scaled by recent volatility.
-5. **Explainability:** SHAP values.
+4. **Feature selection:** Ridge vs Lasso vs Elastic Net, and SHAP-based backward selection for LightGBM, under the same
+   walk-forward validation. Lasso keeps 23 of 24 features and removing features doesn't lower the error, so all 24 are kept.
+5. **Likely range:** conformal-style 10–90% band from a 12-month rolling backtest, scaled by recent volatility.
+6. **Explainability:** SHAP values.
 
 **Test (24 Aug – 22 Nov 2026, a sharp price surge):** average error €44.5/MWh, 22% lower than "same as last published day"
 and 11% lower than the best simple rule. **Savings replay (15 months):** an EV driver (2,700 kWh/yr, flexible within
@@ -34,7 +36,8 @@ and 11% lower than the best simple rule. **Savings replay (15 months):** an EV d
 - `models/`: trained models, calibration, backtests and model comparison
 - `training/BPO_01_data.ipynb`: data download (Google Colab)
 - `training/BPO_02_models.ipynb`: the full ML pipeline in Colab (same code as the three scripts below)
-- `training/dataset.py`, `compare_models.py`, `train_models.py`: features + Stage A, model comparison + Optuna, final model
+- `training/BPO_03_feature_selection.ipynb`: feature selection experiments in Colab
+- `training/dataset.py`, `compare_models.py`, `train_models.py`, `select_features.py`: features + Stage A, model comparison + Optuna, final model, feature selection
 
 ## Run locally
 ```bash

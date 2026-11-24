@@ -242,6 +242,18 @@ input[type=range]{width:100%;accent-color:var(--green2)}
     <div class="card txt" id="conclusion"></div>
   </div>
 
+  <div class="sub" id="l-fs">
+    <div class="card"><div class="h">Ridge vs Lasso vs Elastic Net <small>error in €/MWh</small></div>
+      <div class="xs muted" style="margin-bottom:6px">Linear models with a tuned penalty. Lasso can switch features off completely; Ridge only shrinks them.</div>
+      <div id="fsLin"></div>
+      <div class="save a" id="fsLasso" style="margin-top:10px"></div></div>
+    <div class="card"><div class="h">How many features does LightGBM need? <small>walk-forward vs test</small></div>
+      <div class="xs muted" style="margin-bottom:6px">Features ranked by SHAP importance (using only older data), then the model is retrained keeping the top k.</div>
+      <div class="chart" style="height:210px"><canvas id="fsChart"></canvas></div></div>
+    <div class="card"><div class="h">Feature ranking <small>SHAP, avg impact €/MWh</small></div><div id="fsRank"></div></div>
+    <div class="card txt" id="fsConc"></div>
+  </div>
+
   <div class="sub" id="l-arena">
     <div class="card">
       <div class="navrow"><button id="aPrev">‹</button><div style="text-align:center"><div style="font-weight:700;font-size:14px" id="aWeek"></div><div class="xs muted" id="aFold"></div></div><button id="aNext">›</button></div>
@@ -484,7 +496,7 @@ $('gReveal').onclick=()=>{if(S.g.pick.length<4){$('gCount').textContent='pick '+
 $('gNext').onclick=()=>{S.g.i++;renderGame();$('screens').scrollTo({top:0,behavior:'smooth'});};
 
 // ---------- LAB
-const L=D.lab;const SUBS=[['models','🏆 Models'],['arena','🥊 Arena'],['evo','🎞️ Forecast'],['wx','🌦️ Weather lab'],['acc','🎯 Accuracy'],['about','ℹ️ How it works']];
+const L=D.lab;const SUBS=[['models','🏆 Models'],['fs','🧹 Features'],['arena','🥊 Arena'],['evo','🎞️ Forecast'],['wx','🌦️ Weather lab'],['acc','🎯 Accuracy'],['about','ℹ️ How it works']];
 $('labSeg').innerHTML=SUBS.map((s,i)=>`<button class="pill ${i===0?'sel':''}" data-s="${s[0]}">${s[1]}</button>`).join('');
 $('labSeg').querySelectorAll('.pill').forEach(b=>b.onclick=()=>{$('labSeg').querySelectorAll('.pill').forEach(x=>x.classList.toggle('sel',x===b));
   document.querySelectorAll('#s-lab .sub').forEach(s=>s.classList.toggle('on',s.id==='l-'+b.dataset.s));renderLab(b.dataset.s);});
@@ -498,6 +510,24 @@ function renderLab(which){
     const tr=L.trials;let bst=Infinity;const best=tr.map(t=>(bst=Math.min(bst,t.value)));
     mkChart('optChart',{type:'line',data:{labels:tr.map(t=>t.number),datasets:[{label:'Trial',data:tr.map(t=>t.value),showLine:false,pointRadius:4,pointBackgroundColor:'#888780'},{label:'Best so far',data:best,borderColor:'#5DCAA5',pointRadius:0,borderWidth:2}]},
       options:{maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{title:{display:true,text:'trial'},grid:{display:false}},y:{grid:{color:GRID}}}}});}
+  if(which==='fs'){const F=L.fs;if(!F){$('fsConc').textContent='Not available';return;}
+    const mx=Math.max(...F.linear.map(x=>x.test));
+    $('fsLin').innerHTML=F.linear.map(x=>`<div class="hbar"><div class="t"><span>${x.name} <span class="muted">(α=${x.alpha})</span></span><b>${fmt(x.wf,2)} · test ${fmt(x.test,2)}</b></div><div class="tr"><div class="fl" data-w="${x.wf/mx*100}" style="width:0;background:${x.name==='Lasso'?'#EF9F27':x.name==='Ridge'?'#4C9BEA':'#8F87F1'}"></div></div></div>`).join('');
+    requestAnimationFrame(()=>$('fsLin').querySelectorAll('.fl').forEach(e=>e.style.width=e.dataset.w+'%'));
+    $('fsLasso').innerHTML=`Lasso keeps <b>${F.lasso_kept} of ${F.lasso_total}</b> features. It only drops: ${F.lasso_dropped.join(', ')}.`;
+    mkChart('fsChart',{type:'line',data:{labels:F.curve.map(c=>c.k),datasets:[
+      {label:'Walk-forward (12 months)',data:F.curve.map(c=>c.wf),borderColor:'#5DCAA5',backgroundColor:'#5DCAA5',borderWidth:3,pointRadius:4},
+      {label:'Final test',data:F.curve.map(c=>c.test),borderColor:'#8F87F1',backgroundColor:'#8F87F1',borderWidth:2,borderDash:[4,3],pointRadius:4,yAxisID:'y2'}]},
+      options:{maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{boxWidth:10}}},
+        scales:{x:{title:{display:true,text:'features kept'},grid:{display:false}},y:{title:{display:true,text:'walk-forward'},grid:{color:GRID}},y2:{position:'right',title:{display:true,text:'test'},grid:{display:false}}}}});
+    const rm=Math.max(...F.rank.map(r=>r.v));
+    $('fsRank').innerHTML=F.rank.map((r,i)=>`<div class="hbar"><div class="t"><span>${i+1}. ${r.name}</span><b>±${fmt(r.v)}</b></div><div class="tr"><div class="fl" data-w="${r.v/rm*100}" style="width:0;background:${i<20?'#4C9BEA':'#5f5e5a'}"></div></div></div>`).join('');
+    requestAnimationFrame(()=>$('fsRank').querySelectorAll('.fl').forEach(e=>e.style.width=e.dataset.w+'%'));
+    const c24=F.curve.find(c=>c.k===24),c20=F.curve.find(c=>c.k===20),c8=F.curve.find(c=>c.k===8);
+    $('fsConc').innerHTML=`<b>Conclusion.</b> The starting feature set came from how the electricity market works. Two data-driven tests check it:<ul>
+      <li><b>Lasso is not better than Ridge.</b> The three linear models are within 0.3 €/MWh of each other, and Lasso keeps ${F.lasso_kept} of ${F.lasso_total} features: there is almost nothing redundant to remove.</li>
+      <li><b>Removing features doesn't help LightGBM.</b> Dropping the 4 weakest changes the error by less than 1% (${fmt(c24.wf,2)} → ${fmt(c20.wf,2)} walk-forward, ${fmt(c24.test,2)} → ${fmt(c20.test,2)} test), which is noise. Keeping only 8 features makes it clearly worse (${fmt(c8.test,2)} on test).</li></ul>
+      So the app keeps all ${F.lasso_total} features. Grey bars in the ranking are the 4 that could be dropped without loss.`;}
   if(which==='arena')renderArena();
   if(which==='evo')renderEvo();
   if(which==='wx')renderWx();
