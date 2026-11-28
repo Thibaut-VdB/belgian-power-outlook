@@ -578,6 +578,14 @@ function renderLab(which){
   <li><b>Likely range:</b> conformal-style band from a 12-month rolling backtest, scaled by recent volatility.</li>
   <li><b>Explainability:</b> SHAP values.</li>
   <li><b>Live track record:</b> every day a GitHub Actions robot saves the forecast the app shows, and the app later compares it with the real prices (see 📡 Live record).</li></ul>
+  <h4>How the data is split</h4>Strictly by time, never shuffled, so the model never sees the future.
+  <div style="display:flex;height:30px;border-radius:8px;overflow:hidden;margin:10px 0 4px;font-size:11px;font-weight:600;color:#0b1220;text-align:center;line-height:30px">
+    <div style="flex:31;background:#8FA3BF">Training</div><div style="flex:12;background:#5DCAA5">Validation</div><div style="flex:4;background:#F2A541">Test</div><div style="flex:3;background:#7BD88F">Live</div></div>
+  <div style="display:flex;font-size:10px" class="muted"><div style="flex:31">Jan 2023</div><div style="flex:12">Aug 2025</div><div style="flex:7;text-align:right">Aug 2026 → now</div></div>
+  <ul><li><b>Training</b> (Jan 2023 – 23 Aug 2026): the models learn from this.</li>
+  <li><b>Validation</b> (last 12 months of training, 4 walk-forward rounds): train on everything before a cut-off, predict the next quarter, move on. Used for model choice, Optuna tuning, feature selection and the likely range.</li>
+  <li><b>Test</b> (24 Aug – 22 Nov 2026): touched once, for the final score (error 44.5 €/MWh). No choice was made on it: the tuned model won on validation, even though the default one was slightly better on test.</li>
+  <li><b>Live</b> (from 29 Nov 2026): forecasts saved before the real prices existed (📡 Live record).</li></ul>
   <h4>Limitations</h4><ul><li>No gas-price input.</li><li>Training weather "forecasts" are short-range, so real 5–6-day accuracy is a bit lower.</li><li>All-in price is an estimate (adjust in ⚙️).</li></ul>
   <h4>Sources</h4>Energy-Charts (Fraunhofer ISE, CC BY 4.0) · Elia Open Data · Open-Meteo<br><br><span class="muted">Built by Thibaut · Machine Learning, Vlerick MAI 2026–27 · developed with AI assistance.</span>`;}
 }
