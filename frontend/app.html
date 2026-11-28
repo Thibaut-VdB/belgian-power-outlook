@@ -114,6 +114,12 @@ input[type=range]{width:100%;accent-color:var(--green2)}
 .sw{width:46px;height:28px;border-radius:20px;background:#3a3d46;position:relative;transition:.2s}.sw::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}
 .sw.on{background:var(--green)}.sw.on::after{left:21px}
 .fade-num{transition:opacity .2s}
+.calrow{display:flex;gap:8px;margin-top:8px}
+.calbtn{flex:1;padding:10px;border-radius:14px;background:var(--card2);font-size:12px;font-weight:600;text-align:center}
+.calmini{margin-top:8px;font-size:11px;font-weight:600;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.12);color:inherit;display:inline-block}
+.dtab{width:100%;border-collapse:collapse;font-size:12px}.dtab td,.dtab th{padding:7px 4px;border-bottom:1px solid var(--line);text-align:left}
+.dtab th{color:var(--muted);font-weight:500}.dtab .ra{text-align:right}
+.dots{letter-spacing:2px}
 </style></head>
 <body>
 <div class="app">
@@ -134,7 +140,7 @@ input[type=range]{width:100%;accent-color:var(--green2)}
     <div class="ringtxt" id="nowTxt"></div>
   </div>
   <div class="duo">
-    <div class="mini g"><div class="k">🟢 Next cheap window</div><div class="v" id="cheapV"></div><div class="s" id="cheapS"></div></div>
+    <div class="mini g"><div class="k">🟢 Next cheap window</div><div class="v" id="cheapV"></div><div class="s" id="cheapS"></div><button class="calmini" id="cheapCal">📅 Add to calendar</button></div>
     <div class="mini r"><div class="k">🔴 Avoid</div><div class="v" id="peakV"></div><div class="s" id="peakS"></div></div>
   </div>
   <div class="card">
@@ -155,6 +161,9 @@ input[type=range]{width:100%;accent-color:var(--green2)}
     <div class="h">The week as a curve <small id="unitSmall"></small></div>
     <div class="chart" style="height:200px"><canvas id="weekChart"></canvas></div>
   </div>
+  <button class="card cta pu" id="toLive" style="width:100%">
+    <div><div class="xs">📡 Live track record</div><div style="font-size:15px;font-weight:600;margin-top:4px" id="liveTeaser"></div></div><span style="font-size:20px">›</span>
+  </button>
   <button class="card cta g" id="toSave" style="width:100%">
     <div><div class="xs">💶 Tested on 15 months of real prices</div><div style="font-size:15px;font-weight:600;margin-top:4px" id="saveTeaser"></div></div><span style="font-size:20px">›</span>
   </button>
@@ -185,6 +194,7 @@ input[type=range]{width:100%;accent-color:var(--green2)}
       <div class="cost"><div class="k">Cheapest</div><div class="v" id="cBest"></div></div>
     </div>
     <div class="save" id="saveMsg"></div>
+    <div class="calrow"><button class="calbtn" id="calIcs">📅 Add to calendar</button><button class="calbtn" id="calG">Google Calendar</button></div>
   </div>
   <div class="card" id="saveCard">
     <div class="h">What can I save in a year?</div>
@@ -240,6 +250,21 @@ input[type=range]{width:100%;accent-color:var(--green2)}
       <div id="board"></div></div>
     <div class="card"><div class="h">Hyperparameter tuning <small>Optuna</small></div><div class="chart" style="height:170px"><canvas id="optChart"></canvas></div></div>
     <div class="card txt" id="conclusion"></div>
+  </div>
+
+  <div class="sub" id="l-live">
+    <div class="card"><div class="h">Live track record <small id="lvSince"></small></div>
+      <div class="txt" style="font-size:12px">Every day at 14:17 a robot (GitHub Actions) saves the forecast the app shows at that moment. Nothing is changed afterwards. Here we compare those saved forecasts with the prices that really happened: true out-of-sample results, not a backtest.</div></div>
+    <div id="lvEmpty" class="card txt" style="display:none"></div>
+    <div id="lvBody">
+      <div class="kpis" id="lvKpis"></div>
+      <div class="card"><div class="h">Forecast vs reality <small>€/MWh</small></div>
+        <div class="chips" id="lvH" style="margin-bottom:8px"></div>
+        <div class="chart" style="height:220px"><canvas id="lvChart"></canvas></div></div>
+      <div class="card"><div class="h">Error by days ahead <small>live, €/MWh</small></div><div id="lvByH"></div></div>
+      <div class="card"><div class="h">Did it find the cheapest hours? <small>per day</small></div><table class="dtab" id="lvDays"></table>
+        <div class="xs muted" style="margin-top:6px">● = one of the 4 hours the app picked was really among the 4 cheapest. "Extra" = how much more those hours cost than the true cheapest 4, in €/MWh.</div></div>
+    </div>
   </div>
 
   <div class="sub" id="l-fs">
@@ -359,7 +384,7 @@ function renderHome(){
   let nx=null;for(let i=0;i+3<=up.length;i++){const v=(ck(up[i].m)+ck(up[i+1].m)+ck(up[i+2].m))/3;if(v<=lo){
     let j=i,bv=v;for(let k=i+1;k+3<=up.length&&k<i+6;k++){const w=(ck(up[k].m)+ck(up[k+1].m)+ck(up[k+2].m))/3;if(w<bv){bv=w;j=k;}}nx={i:j,v:bv};break;}}
   if(!nx)nx=cw;
-  const cs=up[nx.i].t,ps=up[pw.i].t,bs=up[cw.i].t;const hrs=Math.round((cs-up[0].t)/36e5);
+  const cs=up[nx.i].t,ps=up[pw.i].t,bs=up[cw.i].t;window.__cheapWin=[cs,new Date(+cs+3*36e5),nx.v];const hrs=Math.round((cs-up[0].t)/36e5);
   $('cheapV').textContent=lbl(cs)+'–'+hh(new Date(+cs+3*36e5));
   $('cheapS').textContent=(hrs<=0?'now':'in '+(hrs<48?hrs+' h':Math.round(hrs/24)+' days'))+' · ≈'+fmt(nx.v)+' c€'+(nx.i!==cw.i?' · week low '+DAYS[bs.getDay()]+' '+hh(bs):'');
   $('peakV').textContent=lbl(ps)+'–'+hh(new Date(+ps+3*36e5));$('peakS').textContent='≈'+fmt(pw.v)+' c€/kWh';
@@ -496,7 +521,7 @@ $('gReveal').onclick=()=>{if(S.g.pick.length<4){$('gCount').textContent='pick '+
 $('gNext').onclick=()=>{S.g.i++;renderGame();$('screens').scrollTo({top:0,behavior:'smooth'});};
 
 // ---------- LAB
-const L=D.lab;const SUBS=[['models','🏆 Models'],['fs','🧹 Features'],['arena','🥊 Arena'],['evo','🎞️ Forecast'],['wx','🌦️ Weather lab'],['acc','🎯 Accuracy'],['about','ℹ️ How it works']];
+const L=D.lab;const SUBS=[['models','🏆 Models'],['live','📡 Live record'],['fs','🧹 Features'],['arena','🥊 Arena'],['evo','🎞️ Forecast'],['wx','🌦️ Weather lab'],['acc','🎯 Accuracy'],['about','ℹ️ How it works']];
 $('labSeg').innerHTML=SUBS.map((s,i)=>`<button class="pill ${i===0?'sel':''}" data-s="${s[0]}">${s[1]}</button>`).join('');
 $('labSeg').querySelectorAll('.pill').forEach(b=>b.onclick=()=>{$('labSeg').querySelectorAll('.pill').forEach(x=>x.classList.toggle('sel',x===b));
   document.querySelectorAll('#s-lab .sub').forEach(s=>s.classList.toggle('on',s.id==='l-'+b.dataset.s));renderLab(b.dataset.s);});
@@ -510,6 +535,7 @@ function renderLab(which){
     const tr=L.trials;let bst=Infinity;const best=tr.map(t=>(bst=Math.min(bst,t.value)));
     mkChart('optChart',{type:'line',data:{labels:tr.map(t=>t.number),datasets:[{label:'Trial',data:tr.map(t=>t.value),showLine:false,pointRadius:4,pointBackgroundColor:'#888780'},{label:'Best so far',data:best,borderColor:'#5DCAA5',pointRadius:0,borderWidth:2}]},
       options:{maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{title:{display:true,text:'trial'},grid:{display:false}},y:{grid:{color:GRID}}}}});}
+  if(which==='live')renderLive();
   if(which==='fs'){const F=L.fs;if(!F){$('fsConc').textContent='Not available';return;}
     const mx=Math.max(...F.linear.map(x=>x.test));
     $('fsLin').innerHTML=F.linear.map(x=>`<div class="hbar"><div class="t"><span>${x.name} <span class="muted">(α=${x.alpha})</span></span><b>${fmt(x.wf,2)} · test ${fmt(x.test,2)}</b></div><div class="tr"><div class="fl" data-w="${x.wf/mx*100}" style="width:0;background:${x.name==='Lasso'?'#EF9F27':x.name==='Ridge'?'#4C9BEA':'#8F87F1'}"></div></div></div>`).join('');
@@ -550,7 +576,8 @@ function renderLab(which){
   <li><b>Level shifts:</b> the model predicts the deviation from the last 7 days' average, so it keeps working when the whole market moves.</li>
   <li><b>Model choice:</b> linear, LightGBM, tuned LightGBM (Optuna), neural net (MLP) and an ensemble, compared with walk-forward validation.</li>
   <li><b>Likely range:</b> conformal-style band from a 12-month rolling backtest, scaled by recent volatility.</li>
-  <li><b>Explainability:</b> SHAP values.</li></ul>
+  <li><b>Explainability:</b> SHAP values.</li>
+  <li><b>Live track record:</b> every day a GitHub Actions robot saves the forecast the app shows, and the app later compares it with the real prices (see 📡 Live record).</li></ul>
   <h4>Limitations</h4><ul><li>No gas-price input.</li><li>Training weather "forecasts" are short-range, so real 5–6-day accuracy is a bit lower.</li><li>All-in price is an estimate (adjust in ⚙️).</li></ul>
   <h4>Sources</h4>Energy-Charts (Fraunhofer ISE, CC BY 4.0) · Elia Open Data · Open-Meteo<br><br><span class="muted">Built by Thibaut · Machine Learning, Vlerick MAI 2026–27 · developed with AI assistance.</span>`;}
 }
@@ -605,6 +632,62 @@ function renderWx(){if(!WX.days.length)return;
   $('wMsg').className='save '+(ch<-0.05?'g':ch>0.05?'r':'a');
   $('wMsg').innerHTML=Math.abs(ch)<0.05?'Move the sliders to change the weather':`Day average ${ch<0?'drops':'rises'} by <b>${fmt(Math.abs(ch))} c€/kWh</b> (${fmt(db)} → ${fmt(dsc)})`;}
 $('wW').oninput=renderWx;$('wT').oninput=renderWx;
+
+// ---------- calendar
+const APPURL='https://belgian-power-outlook.streamlit.app/';
+const esc=t=>t.replace(/\\/g,'\\\\').replace(/[,;]/g,m=>'\\'+m).replace(/\n/g,'\\n');
+const icsT=d=>d.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
+function addIcs(start,end,title,desc){
+  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Belgian Power Outlook//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH','BEGIN:VEVENT',
+    'UID:'+icsT(start)+'-'+Math.random().toString(36).slice(2)+'@belgian-power-outlook','DTSTAMP:'+icsT(new Date()),
+    'DTSTART:'+icsT(start),'DTEND:'+icsT(end),'SUMMARY:'+esc(title),'DESCRIPTION:'+esc(desc),'URL:'+APPURL,
+    'BEGIN:VALARM','TRIGGER:-PT15M','ACTION:DISPLAY','DESCRIPTION:'+esc(title),'END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));
+  a.download='cheap-power-'+icsT(start).slice(0,13)+'.ics';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);}
+function addG(start,end,title,desc){
+  const u='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(title)+'&dates='+icsT(start)+'/'+icsT(end)+'&details='+encodeURIComponent(desc+'\n'+APPURL);
+  window.open(u,'_blank','noopener');}
+function planEvent(){const s=PR[S.slot].t,e=new Date(+s+S.dur*36e5),a=APPS[S.app];
+  const kinds=new Set(PR.slice(S.slot,S.slot+S.dur).map(r=>r.k));
+  return [s,e,`${a[0]} ${a[1]}: cheap power`,`Expected cost ≈ ${eur(slotCost(S.slot))} for ${S.kwh} kWh (${eur(slotCost(0))} if you start now). Based on ${kinds.has('f')?'the AI forecast, so it can shift a little when official prices come out (around 13:00)':'official day-ahead prices'}. Belgian Power Outlook`];}
+$('calIcs').onclick=()=>addIcs(...planEvent());$('calG').onclick=()=>addG(...planEvent());
+$('cheapCal').onclick=e=>{e.stopPropagation();const w=window.__cheapWin;if(w)addIcs(w[0],w[1],'⚡ Cheap electricity','Cheap window ≈ '+fmt(w[2])+' c€/kWh. Good moment to charge, wash or heat water. Belgian Power Outlook');};
+
+// ---------- live track record
+const LV=D.live;let lvH=null;
+function liveTeaser(){const t=$('liveTeaser');
+  if(!LV){t.textContent='Starts with the first daily log';return;}
+  if(!LV.n_eval){t.textContent=`Tracking since ${LV.started} · first results on ${LV.first_target}`;return;}
+  t.textContent=`Since ${LV.started}: off by €${fmt(LV.mae,0)}/MWh vs €${fmt(LV.mae_base,0)} for "same as yesterday"`;}
+function renderLive(){
+  $('lvSince').textContent=LV?('since '+LV.started):'';
+  if(!LV||!LV.n_eval){$('lvBody').style.display='none';$('lvEmpty').style.display='block';
+    $('lvEmpty').innerHTML=!LV?'<b>No forecasts logged yet.</b> The first one is saved at the next daily run (14:17).':
+      `<b>Tracking started on ${LV.started}.</b> ${LV.n_issues} daily forecast${LV.n_issues>1?'s':''} saved (${LV.n_logged} hours). The first forecast hour is <b>${LV.first_target}</b>; results appear here as soon as the real prices are known (around 13:00 the day before).`;return;}
+  $('lvBody').style.display='block';$('lvEmpty').style.display='none';
+  const imp=Math.round((1-LV.mae/LV.mae_base)*100);
+  $('lvKpis').innerHTML=[[`€${fmt(LV.mae,0)}`,'Average error (live)',`${imp>=0?imp+'% better':(-imp)+'% worse'} than "same as yesterday" (€${fmt(LV.mae_base,0)})`],
+    [`${LV.n_eval}`,'Hours checked',`from ${LV.n_issues} daily forecasts`],
+    [`${LV.coverage}%`,'Inside the likely range','target 80%'],
+    [`${LV.days?LV.days.length:0}`,'Days scored','cheapest-hours check']]
+    .map(k=>`<div class="kpi"><div class="k">${k[1]}</div><div class="v">${k[0]}</div><div class="s">${k[2]}</div></div>`).join('');
+  const hs=Object.keys(LV.series);if(!lvH||!hs.includes(lvH))lvH=hs[0];
+  $('lvH').innerHTML=hs.map(h=>`<button class="pill ${h===lvH?'sel':''}" data-h="${h}">${h} day${h>1?'s':''} ahead</button>`).join('');
+  $('lvH').querySelectorAll('.pill').forEach(b=>b.onclick=()=>{lvH=b.dataset.h;renderLive();});
+  const sr=LV.series[lvH];const labels=sr.t.map(t=>{const d=new Date(t);return DAYS[d.getDay()]+' '+hh(d);});
+  mkChart('lvChart',{type:'line',data:{labels,datasets:[
+    {data:sr.p90,borderWidth:0,pointRadius:0,fill:false},{data:sr.p10,borderWidth:0,pointRadius:0,fill:'-1',backgroundColor:'rgba(143,135,241,.18)'},
+    {label:'Actual',data:sr.actual,borderColor:'#f2f1ec',borderWidth:2,pointRadius:0,tension:.25},
+    {label:'Forecast',data:sr.pred,borderColor:'#8F87F1',borderWidth:2,borderDash:[4,3],pointRadius:0,tension:.25}]},
+    options:{maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{display:false},tooltip:{filter:i=>i.datasetIndex>1}},
+      scales:{x:{ticks:{maxTicksLimit:6,callback:(v,i)=>labels[i].slice(0,3)},grid:{display:false}},y:{grid:{color:GRID}}}}});
+  const mx=Math.max(...LV.by_h.map(b=>Math.max(b.mae,b.mae_base)));
+  $('lvByH').innerHTML=LV.by_h.map(b=>`<div class="hbar"><div class="t"><span>+${b.h} day${b.h>1?'s':''} <span class="muted">(${b.n} h)</span></span><b>€${fmt(b.mae,0)} <span class="muted">vs ${fmt(b.mae_base,0)}</span></b></div><div class="tr"><div class="fl" style="width:${b.mae/mx*100}%;background:#8F87F1"></div></div><div class="tr" style="height:5px;margin-top:3px"><div class="fl" style="width:${b.mae_base/mx*100}%;background:#5f5e5a"></div></div></div>`).join('')+
+    '<div class="xs muted">Purple = our model, grey = "same as yesterday".</div>';
+  $('lvDays').innerHTML='<tr><th>Day</th><th>Forecast</th><th>Cheapest 4 h</th><th class="ra">Extra</th></tr>'+(LV.days||[]).map(d=>
+    `<tr><td>${d.day}</td><td class="muted">${d.h} day${d.h>1?'s':''} before</td><td class="dots" style="color:#5DCAA5">${'●'.repeat(d.hit)}<span style="color:#3a3d46">${'●'.repeat(4-d.hit)}</span></td><td class="ra">€${fmt(d.extra)}</td></tr>`).join('');}
+$('toLive').onclick=()=>{go('lab');setTimeout(()=>{const b=document.querySelector('#labSeg .pill[data-s=live]');if(b)b.click();},120);};
+liveTeaser();
 
 // ---------- nav
 const rendered={};
