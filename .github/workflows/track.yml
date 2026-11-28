@@ -1,0 +1,28 @@
+name: Log daily forecast
+
+on:
+  schedule:
+    - cron: "17 13 * * *"   # every day at 13:17 UTC (14:17 Brussels), after tomorrow's prices are published
+  workflow_dispatch:         # lets you run it by hand from the Actions tab
+
+permissions:
+  contents: write
+
+jobs:
+  log:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install
+        run: pip install pandas numpy lightgbm holidays requests
+      - name: Log today's forecast
+        run: python track.py
+      - name: Save it in the repo
+        run: |
+          git config user.name "forecast-bot"
+          git config user.email "forecast-bot@users.noreply.github.com"
+          git add track/forecasts.csv
+          git diff --cached --quiet || (git commit -m "Log forecast $(date -u +%Y-%m-%d)" && git push)
