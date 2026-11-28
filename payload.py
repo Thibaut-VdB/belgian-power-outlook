@@ -2,6 +2,7 @@
 import json, math
 import numpy as np, pandas as pd
 from core import TZ, MODELS, FRIENDLY
+import track
 
 PROFILES = {
     "ev": dict(label="Electric car", icon="car", kwh_year=2700, session_kwh=30, power_kw=7.4),
@@ -174,4 +175,4 @@ def build(fc, prices, wx, mode, fetched, static):
     return dict(
         meta=dict(live=live, mode=mode, last_known=last_known.strftime("%a %d %b"), updated=fetched.strftime("%d %b %H:%M"),
                   now=now.isoformat(), fixed=14.0),
-        week=week, whatif=whatif_block(fc, X), **static)
+        week=week, whatif=whatif_block(fc, X), live=track.summary(prices), **static)

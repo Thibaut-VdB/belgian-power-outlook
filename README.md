@@ -9,9 +9,9 @@ Built for the Machine Learning course (Vlerick MAI 2026–27), developed with AI
 | Screen | What you can do |
 |---|---|
 | 🏠 Home | Live "now" status ring, next cheap window, 7-day cards, hour-by-hour bars, **heatmap**, forecast curve with likely range. Prices in c€/kWh (all-in estimate, adjustable in ⚙️) |
-| 🔌 Plan | Pick an appliance (car, washer, dishwasher, dryer, boiler, battery), **drag your time slot** over the price bars and see the cost live; yearly savings from a 15-month replay |
+| 🔌 Plan | Add the cheapest slot to your calendar (.ics or Google Calendar). Pick an appliance (car, washer, dishwasher, dryer, boiler, battery), **drag your time slot** over the price bars and see the cost live; yearly savings from a 15-month replay |
 | 🎮 Beat the AI | A game on real past days: pick the 4 cheapest hours to charge a car, then see whether you or the model did better |
-| 🧪 ML lab | Leaderboard of 5 models, feature selection (Ridge vs Lasso, SHAP-based), model arena (forecasts vs reality per week), animated forecast evolution, weather what-if lab, accuracy, SHAP drivers, method |
+| 🧪 ML lab | Leaderboard of 5 models, **live track record** (daily saved forecasts vs real prices), feature selection (Ridge vs Lasso, SHAP-based), model arena (forecasts vs reality per week), animated forecast evolution, weather what-if lab, accuracy, SHAP drivers, method |
 
 ## Method in short
 1. **Stage A:** LightGBM predicts Belgian *residual load* (demand − wind − solar) from weather forecasts and the calendar.
@@ -31,6 +31,7 @@ and 11% lower than the best simple rule. **Savings replay (15 months):** an EV d
 ## Repository
 - `app.py`: Streamlit host: fetches live data, runs the forecast, serves the app
 - `core.py`: features, two-stage forecaster, live data fetching (Energy-Charts, Open-Meteo)
+- `track.py` + `.github/workflows/track.yml`: a GitHub Action saves the app's forecast every day at 14:17 to `track/forecasts.csv`; the app compares it with the real prices
 - `payload.py`: prepares the data for the interface (week, what-if scenarios, savings replay, game rounds, ML lab)
 - `frontend/app.html`: the phone-style interface (HTML/CSS/JavaScript, Chart.js)
 - `models/`: trained models, calibration, backtests and model comparison

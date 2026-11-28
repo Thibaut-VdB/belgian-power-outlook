@@ -39,7 +39,8 @@ def get_static():
 
 
 @st.cache_data(ttl=3 * 3600, show_spinner="Running the forecast model…")
-def get_payload(prices, wx, mode, fetched):
+def get_payload(prices, wx, mode, fetched, track_sig):
+    # track_sig changes whenever the daily robot adds a forecast, so the live record refreshes at once
     data = payload.build(get_model(), prices, wx, mode, fetched, get_static())
     return json.dumps(data, separators=(",", ":"), allow_nan=False)
 
@@ -52,4 +53,6 @@ def get_page(data_json):
 
 
 prices, wx, mode, fetched = get_data()
-st.iframe(get_page(get_payload(prices, wx, mode, fetched)), height=900)
+track_file = HERE / "track" / "forecasts.csv"
+track_sig = f"{track_file.stat().st_mtime}-{track_file.stat().st_size}" if track_file.exists() else "none"
+st.iframe(get_page(get_payload(prices, wx, mode, fetched, track_sig)), height=900)
