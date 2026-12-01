@@ -45,8 +45,13 @@ def evaluate(prices: pd.Series, path: Path = TRACK):
     t = pd.read_csv(path)
     if t.empty:
         return None
-    t["target"] = pd.to_datetime(t["target"], utc=True)
-    t["actual"] = t["target"].map(prices.sort_index()[~prices.index.duplicated()])
+    # match on the exact UTC instant; both sides set to the same time precision first
+    # (live prices come in seconds, the log in microseconds, and pandas 3 does not match those)
+    t["target"] = pd.to_datetime(t["target"], utc=True).dt.as_unit("ns")
+    pr = prices.sort_index()
+    pr = pr[~pr.index.duplicated()]
+    pr.index = pd.DatetimeIndex(pr.index).tz_convert("UTC").as_unit("ns")
+    t["actual"] = pr.reindex(pd.DatetimeIndex(t["target"])).to_numpy()
     return t
 
 
